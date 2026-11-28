@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-28
+
 ### Added
 - The search text is kept when the screen closes, separately for every Stock Ticker, like the order.
 - Config options (Mods list > Stock Keeper Plus > Config, or `config/stockkeeperplus-client.toml`):
@@ -43,5 +45,6 @@ First public release, for Minecraft 1.21.1, NeoForge 21.1.219+ and Create 6.0.10
 - Optional server part: container contents and gauges or containers outside the client's loaded chunks.
 - English and Italian translations.
 
-[Unreleased]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/CrashBugITA/stock-keeper-plus/releases/tag/v0.2.0
