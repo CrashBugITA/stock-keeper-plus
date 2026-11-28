@@ -17,6 +17,8 @@ public final class ClientConfig {
 	public static final ModConfigSpec.IntValue RECENT_CRAFTS_MINUTES;
 	public static final ModConfigSpec.BooleanValue COUNT_TOOLTIP;
 	public static final ModConfigSpec.BooleanValue NUMPAD_ENTER_SENDS;
+	public static final ModConfigSpec.BooleanValue DESTINATION_MENU;
+	public static final ModConfigSpec.BooleanValue PICK_DESTINATION_SENDS;
 
 	public static final ModConfigSpec.BooleanValue GAUGES_TAB;
 	public static final ModConfigSpec.BooleanValue STORAGE_TAB;
@@ -59,6 +61,15 @@ public final class ClientConfig {
 			.comment("The numpad Enter key sends the order, like Shift + Enter.")
 			.translation("stockkeeperplus.configuration.numpadEnterSends")
 			.define("numpadEnterSends", true);
+		DESTINATION_MENU = builder
+			.comment("The address box menu also lists the 3 addresses this Stock Ticker sends to most, on top,",
+				"and the Frogports and Postboxes your client has loaded.")
+			.translation("stockkeeperplus.configuration.destinationMenu")
+			.define("destinationMenu", true);
+		PICK_DESTINATION_SENDS = builder
+			.comment("Clicking a destination in the address box menu sends the order there right away.")
+			.translation("stockkeeperplus.configuration.pickDestinationSends")
+			.define("pickDestinationSends", true);
 		builder.pop();
 
 		builder.translation("stockkeeperplus.configuration.tabs")
@@ -127,6 +138,14 @@ public final class ClientConfig {
 
 	public static boolean numpadEnterSends() {
 		return get(NUMPAD_ENTER_SENDS);
+	}
+
+	public static boolean destinationMenu() {
+		return get(DESTINATION_MENU);
+	}
+
+	public static boolean pickDestinationSends() {
+		return get(PICK_DESTINATION_SENDS);
 	}
 
 	public static boolean gaugesTab() {

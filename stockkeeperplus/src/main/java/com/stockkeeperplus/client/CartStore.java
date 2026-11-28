@@ -5,7 +5,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -29,7 +31,8 @@ import net.neoforged.fml.loading.FMLPaths;
  * Stock Ticker.
  * <p>
  * One readable SNBT file per world or server in config/stockkeeperplus/carts/, with one entry per
- * ticker (dimension + position) for the order and one ("...#search") for the search text. The Remote Terminal opens the same ticker, so it shares the cart.
+ * ticker (dimension + position) for the order, one ("...#search") for the search text and one
+ * ("...#addresses") counting the addresses orders were sent to. The Remote Terminal opens the same ticker, so it shares the cart.
  * Only stays on this computer.
  */
 public final class CartStore {
@@ -121,6 +124,35 @@ public final class CartStore {
 			root.putString(key, search);
 		}
 		write(file, root);
+	}
+
+	/** How many times each address was used in orders sent from this ticker. */
+	public static Map<String, Integer> loadAddressUses(ResourceKey<Level> dimension, BlockPos tickerPos) {
+		Map<String, Integer> uses = new HashMap<>();
+		CompoundTag root = read();
+		if (root == null)
+			return uses;
+		CompoundTag tag = root.getCompound(addressesKey(dimension, tickerPos));
+		for (String address : tag.getAllKeys())
+			uses.put(address, tag.getInt(address));
+		return uses;
+	}
+
+	/** Counts one more order sent to this address from this ticker. */
+	public static void recordAddressUse(ResourceKey<Level> dimension, BlockPos tickerPos, String address) {
+		Path file = file();
+		CompoundTag root = read();
+		if (file == null || root == null || address.isBlank())
+			return;
+		String key = addressesKey(dimension, tickerPos);
+		CompoundTag tag = root.getCompound(key);
+		tag.putInt(address, tag.getInt(address) + 1);
+		root.put(key, tag);
+		write(file, root);
+	}
+
+	private static String addressesKey(ResourceKey<Level> dimension, BlockPos pos) {
+		return tickerKey(dimension, pos) + "#addresses";
 	}
 
 	/** The whole file, an empty tag if it does not exist yet, or null if there is no world or it is unreadable. */

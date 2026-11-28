@@ -14,6 +14,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
+import com.simibubi.create.content.trains.schedule.DestinationSuggestions;
+import com.stockkeeperplus.mixin.AddressEditBoxAccessor;
+import com.stockkeeperplus.mixin.DestinationSuggestionsAccessor;
+import net.createmod.catnip.data.IntAttached;
 import com.simibubi.create.content.logistics.stockTicker.CraftableBigItemStack;
 import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestMenu;
 import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestScreen;
@@ -131,6 +135,7 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 		String previousSearch = searchBox == null ? null : searchBox.getValue();
 		super.init();
 		restoreSearch(previousSearch);
+		addDestinations();
 		layoutSearchBox();
 		// Keep JEI's side panels away from the tabs.
 		int[] tabs = visibleTabs();
@@ -264,7 +269,12 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 	 * in it, and forgets the items it takes out.
 	 */
 	public void stockkeeperplus$onOrderSent() {
-		if (ClientConfig.recentCraftsMinutes() <= 0 || !usesSavedCart())
+		if (!usesSavedCart())
+			return;
+		CartStore.recordAddressUse(menu.contentHolder.getLevel()
+			.dimension(), menu.contentHolder.getBlockPos(), addressBox.getValue()
+				.trim());
+		if (ClientConfig.recentCraftsMinutes() <= 0)
 			return;
 		List<ItemStack> crafted = new ArrayList<>();
 		for (CraftableBigItemStack recipe : recipesToOrder)
@@ -278,6 +288,53 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 	}
 
 	private boolean recentCraftsChanged;
+
+	// ---------------------------------------------------------------------------------------------
+	// Destinations in the address box menu
+	// ---------------------------------------------------------------------------------------------
+	// Create's address box already opens a menu with the addresses written on clipboards. Add the
+	// most used addresses of this ticker on top, and the loaded Frogports and Postboxes below.
+	// Create sorts the menu by priority (lower first) and filters it by what is typed.
+
+	private static final int MOST_USED_PRIORITY = -100;
+	private static final int PORT_PRIORITY = 2;
+
+	private void addDestinations() {
+		if (!ClientConfig.destinationMenu() || !usesSavedCart())
+			return;
+		DestinationSuggestions suggestions = ((AddressEditBoxAccessor) addressBox).stockkeeperplus$getDestinationSuggestions();
+		if (suggestions == null)
+			return;
+		List<IntAttached<String>> menu = ((DestinationSuggestionsAccessor) suggestions).stockkeeperplus$getDestinations();
+		for (String port : Destinations.loadedPorts())
+			if (menu.stream()
+				.noneMatch(entry -> entry.getValue()
+					.equals(port)))
+				menu.add(IntAttached.with(PORT_PRIORITY, port));
+		List<String> mostUsed = Destinations.mostUsed(CartStore.loadAddressUses(this.menu.contentHolder.getLevel()
+			.dimension(), this.menu.contentHolder.getBlockPos()));
+		for (int i = 0; i < mostUsed.size(); i++) {
+			String address = mostUsed.get(i);
+			menu.removeIf(entry -> entry.getValue()
+				.equals(address));
+			menu.add(IntAttached.with(MOST_USED_PRIORITY + i, address));
+		}
+	}
+
+	private boolean destinationMenuOpen() {
+		if (!addressBox.isFocused())
+			return false;
+		DestinationSuggestions suggestions = ((AddressEditBoxAccessor) addressBox).stockkeeperplus$getDestinationSuggestions();
+		return suggestions != null && suggestions.isVisible();
+	}
+
+	/** A destination was picked from the menu with the mouse: send the order there right away. */
+	private void destinationPicked() {
+		if (!ClientConfig.pickDestinationSends() || !usesSavedCart() || itemsToOrder.isEmpty())
+			return;
+		addressBox.setFocused(false);
+		accessor().stockkeeperplus$sendIt();
+	}
 
 	private static List<BigItemStack> collectFavorites(List<List<BigItemStack>> lists, SortMode mode) {
 		if (Favorites.isEmpty() || !ClientConfig.favorites())
@@ -834,6 +891,20 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		// The address menu opens over the other tabs too, so it gets the click first.
+		if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && destinationMenuOpen()) {
+			String before = addressBox.getValue();
+			if (addressBox.mouseClicked(mouseX, mouseY, button)) {
+				if (!addressBox.getValue()
+					.equals(before) && !addressBox.isMouseOver(mouseX, mouseY))
+					destinationPicked();
+				return true;
+			}
+		}
+		return clickWindow(mouseX, mouseY, button);
+	}
+
+	private boolean clickWindow(double mouseX, double mouseY, int button) {
 		if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && clickTab(mouseX, mouseY))
 			return true;
 		if (tab != TAB_STOCK && isOverRecipeRow(mouseX, mouseY))
