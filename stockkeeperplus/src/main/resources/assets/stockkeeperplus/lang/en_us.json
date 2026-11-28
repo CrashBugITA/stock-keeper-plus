@@ -14,6 +14,7 @@
   "stockkeeperplus.sort.hint": "Click for next, right-click for previous",
   "stockkeeperplus.gui.favorites": "Favorites",
   "stockkeeperplus.gui.recent_crafts": "Recent crafts",
+  "stockkeeperplus.gui.type_address": "Type an address by hand",
   "stockkeeperplus.tab.stock": "Stock",
   "stockkeeperplus.tab.gauges": "Factory Gauges",
   "stockkeeperplus.gauges.none": "No Factory Gauges found on this network yet. Gauges near you are read live; others keep the values they had when you last saw them.",

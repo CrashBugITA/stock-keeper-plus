@@ -313,6 +313,8 @@ final class DestinationBar {
 			return font.width(address) > sectionWidth() - 3 ? Component.literal(address) : null;
 		}
 		int row = listRowAt(mouseX, mouseY);
+		if (row == saved.size())
+			return Component.translatable("stockkeeperplus.gui.type_address");
 		if (row >= 0 && row < saved.size()) {
 			String address = saved.get(row);
 			return font.width(address) > listRight() - listLeft() - 12 ? Component.literal(address) : null;

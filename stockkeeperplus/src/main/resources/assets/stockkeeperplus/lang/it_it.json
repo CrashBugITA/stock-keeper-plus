@@ -14,6 +14,7 @@
   "stockkeeperplus.sort.hint": "Click: successivo, click destro: precedente",
   "stockkeeperplus.gui.favorites": "Preferiti",
   "stockkeeperplus.gui.recent_crafts": "Craft recenti",
+  "stockkeeperplus.gui.type_address": "Scrivi un indirizzo a mano",
   "stockkeeperplus.tab.stock": "Magazzino",
   "stockkeeperplus.tab.gauges": "Misuratori di fabbrica",
   "stockkeeperplus.gauges.none": "Nessun misuratore di fabbrica trovato su questo network. Quelli vicini a te si aggiornano dal vivo; gli altri tengono i valori di quando li hai visti l'ultima volta.",

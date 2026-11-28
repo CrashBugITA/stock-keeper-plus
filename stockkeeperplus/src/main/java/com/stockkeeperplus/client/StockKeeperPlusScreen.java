@@ -675,10 +675,7 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 		} finally {
 			tooltipEntry = null;
 		}
-		if (renderTabTooltip(graphics, mouseX, mouseY))
-			return;
-		if (renderShelfBarTooltip(graphics, mouseX, mouseY))
-			return;
+		// The destination list lies over the storage bar and the order row: it comes first.
 		if (usesDestinationBar()) {
 			Component destination = destinationBar.tooltip(font, mouseX, mouseY);
 			if (destination != null) {
@@ -688,6 +685,10 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 			if (destinationBar.isOverList(mouseX, mouseY))
 				return;
 		}
+		if (renderTabTooltip(graphics, mouseX, mouseY))
+			return;
+		if (renderShelfBarTooltip(graphics, mouseX, mouseY))
+			return;
 		if (tab != TAB_STOCK && isOverRecipeRow(mouseX, mouseY))
 			return; // Create already drew the recipe's tooltip
 		if (tab == TAB_GAUGES) {
