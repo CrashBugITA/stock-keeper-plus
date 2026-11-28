@@ -15,8 +15,10 @@ public final class ClientConfig {
 	public static final ModConfigSpec.BooleanValue REMEMBER_SEARCH;
 	public static final ModConfigSpec.BooleanValue FAVORITES;
 	public static final ModConfigSpec.IntValue RECENT_CRAFTS_MINUTES;
+	public static final ModConfigSpec.BooleanValue RECENT_CRAFTS_IGNORE_SEARCH;
 	public static final ModConfigSpec.BooleanValue COUNT_TOOLTIP;
 	public static final ModConfigSpec.BooleanValue NUMPAD_ENTER_SENDS;
+	public static final ModConfigSpec.BooleanValue DESTINATION_BUTTONS;
 	public static final ModConfigSpec.BooleanValue DESTINATION_MENU;
 	public static final ModConfigSpec.BooleanValue PICK_DESTINATION_SENDS;
 
@@ -53,6 +55,10 @@ public final class ClientConfig {
 				"They also leave it when ordered. 0 turns the category off.")
 			.translation("stockkeeperplus.configuration.recentCraftsMinutes")
 			.defineInRange("recentCraftsMinutes", 5, 0, 120);
+		RECENT_CRAFTS_IGNORE_SEARCH = builder
+			.comment("Recent crafts are shown whatever the search. Off: only those that match it, like the other categories.")
+			.translation("stockkeeperplus.configuration.recentCraftsIgnoreSearch")
+			.define("recentCraftsIgnoreSearch", true);
 		COUNT_TOOLTIP = builder
 			.comment("Show the exact amount in stock and in the order in item tooltips.")
 			.translation("stockkeeperplus.configuration.countTooltip")
@@ -61,13 +67,18 @@ public final class ClientConfig {
 			.comment("The numpad Enter key sends the order, like Shift + Enter.")
 			.translation("stockkeeperplus.configuration.numpadEnterSends")
 			.define("numpadEnterSends", true);
+		DESTINATION_BUTTONS = builder
+			.comment("Buttons with the 3 addresses this Stock Ticker sends to most, in place of the address box.",
+				"A fourth button lists every saved destination and lets you type one by hand.")
+			.translation("stockkeeperplus.configuration.destinationButtons")
+			.define("destinationButtons", true);
 		DESTINATION_MENU = builder
 			.comment("The address box menu also lists the 3 addresses this Stock Ticker sends to most, on top,",
 				"and the Frogports and Postboxes your client has loaded.")
 			.translation("stockkeeperplus.configuration.destinationMenu")
 			.define("destinationMenu", true);
 		PICK_DESTINATION_SENDS = builder
-			.comment("Clicking a destination in the address box menu sends the order there right away.")
+			.comment("Clicking a destination (a button, or in the address box menu) sends the order there right away.")
 			.translation("stockkeeperplus.configuration.pickDestinationSends")
 			.define("pickDestinationSends", true);
 		builder.pop();
@@ -132,12 +143,20 @@ public final class ClientConfig {
 		return SPEC.isLoaded() ? RECENT_CRAFTS_MINUTES.get() : 5;
 	}
 
+	public static boolean recentCraftsIgnoreSearch() {
+		return get(RECENT_CRAFTS_IGNORE_SEARCH);
+	}
+
 	public static boolean countTooltip() {
 		return get(COUNT_TOOLTIP);
 	}
 
 	public static boolean numpadEnterSends() {
 		return get(NUMPAD_ENTER_SENDS);
+	}
+
+	public static boolean destinationButtons() {
+		return get(DESTINATION_BUTTONS);
 	}
 
 	public static boolean destinationMenu() {

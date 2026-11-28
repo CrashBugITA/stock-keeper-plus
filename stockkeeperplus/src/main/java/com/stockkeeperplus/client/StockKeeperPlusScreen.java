@@ -62,6 +62,7 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 			accessor().stockkeeperplus$getHiddenCategories()
 				.add(FAVORITES_CATEGORY);
 		restoreCart();
+		destinationBar = new DestinationBar(this);
 		gaugeTab = new GaugeTab(this);
 		storageTab = new StorageTab(this);
 		tab = lastTab;
@@ -136,6 +137,7 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 		super.init();
 		restoreSearch(previousSearch);
 		addDestinations();
+		setUpDestinationBar();
 		layoutSearchBox();
 		// Keep JEI's side panels away from the tabs.
 		int[] tabs = visibleTabs();
@@ -176,6 +178,7 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 	protected void containerTick() {
 		super.containerTick();
 		checkTabStillVisible();
+		tickDestinationBar();
 		if (RecentCrafts.expire(tickerKey()))
 			recentCraftsChanged = true;
 		if (recentCraftsChanged) {
@@ -212,7 +215,7 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 		if (!isSchematicListMode()) {
 			// Inserted bottom-up: Recent crafts ends up above Favorites.
 			List<BigItemStack> favorites = collectFavorites(lists, mode);
-			List<BigItemStack> recent = collectRecentCrafts();
+			List<BigItemStack> recent = collectRecentCrafts(lists);
 			boolean added = addTopCategory(lists, favorites, FAVORITES_CATEGORY, "stockkeeperplus.gui.favorites");
 			added |= addTopCategory(lists, recent, RECENT_CRAFTS_CATEGORY, "stockkeeperplus.gui.recent_crafts");
 			if (added)
@@ -235,21 +238,27 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 	}
 
 	/**
-	 * Items recently sent to be crafted that are in stock, most recent first. They ignore the search:
-	 * the point is to watch them without searching for them again.
+	 * Items recently sent to be crafted that are in stock, most recent first. By default they ignore
+	 * the search: the point is to watch them without searching for them again.
 	 */
-	private List<BigItemStack> collectRecentCrafts() {
+	private List<BigItemStack> collectRecentCrafts(List<List<BigItemStack>> searched) {
 		if (ClientConfig.recentCraftsMinutes() <= 0 || !usesSavedCart())
 			return List.of();
 		List<ItemStack> recent = RecentCrafts.of(tickerKey());
 		if (recent.isEmpty())
 			return List.of();
-		InventorySummary stock = menu.contentHolder.getLastClientsideStockSnapshotAsSummary();
-		if (stock == null)
-			return List.of();
+		List<BigItemStack> pool = new ArrayList<>();
+		if (ClientConfig.recentCraftsIgnoreSearch()) {
+			InventorySummary stock = menu.contentHolder.getLastClientsideStockSnapshotAsSummary();
+			if (stock != null)
+				pool.addAll(stock.getStacks());
+		} else {
+			for (List<BigItemStack> category : searched)
+				pool.addAll(category);
+		}
 		List<BigItemStack> found = new ArrayList<>();
 		for (ItemStack wanted : recent)
-			for (BigItemStack entry : stock.getStacks())
+			for (BigItemStack entry : pool)
 				if (ItemStack.isSameItemSameComponents(entry.stack, wanted)) {
 					found.add(entry);
 					break;
@@ -274,6 +283,7 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 		CartStore.recordAddressUse(menu.contentHolder.getLevel()
 			.dimension(), menu.contentHolder.getBlockPos(), addressBox.getValue()
 				.trim());
+		destinationsChanged = true;
 		if (ClientConfig.recentCraftsMinutes() <= 0)
 			return;
 		List<ItemStack> crafted = new ArrayList<>();
@@ -329,11 +339,78 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 	}
 
 	/** A destination was picked from the menu with the mouse: send the order there right away. */
-	private void destinationPicked() {
+	private void sendAfterMenuPick() {
 		if (!ClientConfig.pickDestinationSends() || !usesSavedCart() || itemsToOrder.isEmpty())
 			return;
 		addressBox.setFocused(false);
 		accessor().stockkeeperplus$sendIt();
+	}
+
+	// Destination buttons on Create's address label (see DestinationBar). Create's text box stays the
+	// place where the address lives; it is only hidden while the buttons are shown.
+
+	private final DestinationBar destinationBar;
+	private boolean destinationsChanged;
+	/** The address before typing started, put back if the box is left empty. */
+	private String addressBeforeTyping = "";
+
+	private boolean usesDestinationBar() {
+		return ClientConfig.destinationButtons() && usesSavedCart();
+	}
+
+	private void setUpDestinationBar() {
+		if (!usesDestinationBar()) {
+			addressBox.setVisible(true);
+			return;
+		}
+		destinationBar.refresh(CartStore.loadAddressUses(menu.contentHolder.getLevel()
+			.dimension(), menu.contentHolder.getBlockPos()));
+		addressBox.setVisible(destinationBar.isTyping());
+	}
+
+	String address() {
+		return addressBox.getValue()
+			.trim();
+	}
+
+	/** A destination button or list row was clicked. */
+	void destinationPicked(String address) {
+		addressBox.setValue(address);
+		playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1, 1);
+		if (ClientConfig.pickDestinationSends() && !itemsToOrder.isEmpty())
+			accessor().stockkeeperplus$sendIt();
+		destinationsChanged = true;
+	}
+
+	/** Shows Create's address box, empty so its menu lists everything, to type an address. */
+	void startTypingAddress() {
+		addressBeforeTyping = addressBox.getValue();
+		addressBox.setValue("");
+		addressBox.setVisible(true);
+		setFocused(addressBox);
+		addressBox.setFocused(true);
+	}
+
+	/** Back to the buttons once the address box is left. */
+	private void tickDestinationBar() {
+		if (!usesDestinationBar())
+			return;
+		if (destinationBar.isTyping() && destinationBar.hasButtons() && !addressBox.isFocused()) {
+			if (addressBox.getValue()
+				.isBlank())
+				addressBox.setValue(addressBeforeTyping);
+			destinationsChanged = true;
+			destinationBar.stopTyping();
+		}
+		if (destinationsChanged) {
+			destinationsChanged = false;
+			setUpDestinationBar();
+		}
+	}
+
+	@Override
+	public boolean stockkeeperplus$hidesPoint(int x, int y) {
+		return usesDestinationBar() && destinationBar.isOverList(x, y);
 	}
 
 	private static List<BigItemStack> collectFavorites(List<List<BigItemStack>> lists, SortMode mode) {
@@ -590,6 +667,8 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 
 	@Override
 	protected void renderForeground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		if (usesDestinationBar())
+			destinationBar.render(graphics, font, mouseX, mouseY);
 		findTooltipEntry(mouseX, mouseY);
 		try {
 			super.renderForeground(graphics, mouseX, mouseY, partialTicks);
@@ -600,6 +679,15 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 			return;
 		if (renderShelfBarTooltip(graphics, mouseX, mouseY))
 			return;
+		if (usesDestinationBar()) {
+			Component destination = destinationBar.tooltip(font, mouseX, mouseY);
+			if (destination != null) {
+				graphics.renderTooltip(font, destination, mouseX, mouseY);
+				return;
+			}
+			if (destinationBar.isOverList(mouseX, mouseY))
+				return;
+		}
 		if (tab != TAB_STOCK && isOverRecipeRow(mouseX, mouseY))
 			return; // Create already drew the recipe's tooltip
 		if (tab == TAB_GAUGES) {
@@ -677,6 +765,8 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 
 	@Override
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (keyCode == GLFW.GLFW_KEY_ESCAPE && usesDestinationBar() && destinationBar.closeList())
+			return true;
 		// While a group name is being typed in the Storage tab, keys belong to that field.
 		if (tab == TAB_STORAGE && storageTab.keyPressed(keyCode, scanCode, modifiers))
 			return true;
@@ -891,13 +981,15 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		if (usesDestinationBar() && destinationBar.mouseClicked(mouseX, mouseY, button))
+			return true;
 		// The address menu opens over the other tabs too, so it gets the click first.
 		if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && destinationMenuOpen()) {
 			String before = addressBox.getValue();
 			if (addressBox.mouseClicked(mouseX, mouseY, button)) {
 				if (!addressBox.getValue()
 					.equals(before) && !addressBox.isMouseOver(mouseX, mouseY))
-					destinationPicked();
+					sendAfterMenuPick();
 				return true;
 			}
 		}
@@ -1131,6 +1223,8 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		if (usesDestinationBar() && destinationBar.mouseScrolled(mouseX, mouseY, scrollY))
+			return true;
 		if (tab != TAB_STOCK && isOverRecipeRow(mouseX, mouseY))
 			return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
 		if (tab == TAB_STORAGE && storageTab.mouseScrolled(mouseX, mouseY, scrollY))

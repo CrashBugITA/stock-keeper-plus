@@ -34,14 +34,16 @@ The mod is optional on both sides: a client with it can join a server without it
 - **Favorites** – `Alt` + click an item to pin it. Favorites get their own category at the top of the list
   and a small star on their slot.
 - **Recent crafts** – items you send to be crafted with JEI's recipe row get their own category at the top
-  for a few minutes (5 by default), whatever the search, so you can see when they are ready. An item leaves
+  for a few minutes (5 by default), whatever the search (configurable), so you can see when they are ready. An item leaves
   it as soon as you order it. Requests sent by Factory Gauges are not listed.
 - **Saved order** – the items in the order (cart) are kept when you close the screen, separately for every
   Stock Ticker. They are still there next time you open it.
 - **Saved search** – the search text is kept too, so the list opens filtered the way you left it.
-- **Destinations** – the menu that opens on Create's address box also lists, on top, the 3 addresses this
-  Stock Ticker sends to most, and below them the Frogports and Postboxes your client has loaded. Clicking one
-  sends the order there right away.
+- **Destinations** – the address label is split into three sections holding the addresses this Stock Ticker
+  sends to most. Clicking one sends the order there (with an empty order it only selects it). The small arrow
+  on the right lists every saved destination and the Frogports and Postboxes your client has loaded; its last
+  row (the pencil) brings back Create's text box to type an address by hand, whose menu lists the same
+  destinations.
 - **Exact counts** – item tooltips show the exact amount in stock and in the order, with stacks the way
   Create writes them on clipboards: `12,345 | 192▤ +57`.
 - **Collapse / expand all** – two buttons close or open every category at once.
@@ -97,8 +99,10 @@ Changes apply right away.
 | Remember the order | On | Keep the order when the screen closes, per Stock Ticker |
 | Remember the search | On | Keep the search text when the screen closes, per Stock Ticker |
 | Recent crafts (minutes) | 5 | How long sent crafts stay in the Recent crafts category; 0 turns it off |
+| Recent crafts ignore the search | On | Show recent crafts whatever the search; off, only those that match it |
 | Favorites | On | `Alt` + click favorites and the Favorites category |
 | Exact counts | On | Amounts in stock and in the order in item tooltips |
+| Destination buttons | On | The three destination sections and the list, in place of the address box |
 | Destinations in the address menu | On | Most used addresses and loaded Frogports / Postboxes in the address menu |
 | Picking a destination sends | On | Clicking a destination in the address menu sends the order |
 | Numpad Enter sends | On | Numpad `Enter` sends the order |

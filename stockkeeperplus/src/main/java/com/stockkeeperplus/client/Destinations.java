@@ -28,6 +28,13 @@ public final class Destinations {
 
 	/** The most used addresses, most used first (ties: alphabetical). */
 	public static List<String> mostUsed(Map<String, Integer> uses) {
+		return byUse(uses).stream()
+			.limit(TOP)
+			.toList();
+	}
+
+	/** Every address used, most used first (ties: alphabetical). */
+	public static List<String> byUse(Map<String, Integer> uses) {
 		return uses.entrySet()
 			.stream()
 			.filter(e -> e.getValue() > 0 && !e.getKey()
@@ -35,7 +42,6 @@ public final class Destinations {
 			.sorted(Map.Entry.<String, Integer> comparingByValue()
 				.reversed()
 				.thenComparing(Map.Entry.comparingByKey()))
-			.limit(TOP)
 			.map(Map.Entry::getKey)
 			.toList();
 	}

@@ -7,10 +7,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 - Recent crafts: items sent to be crafted from the Stock Keeper (JEI's recipe row) get a category at the top of
-  the list, above Favorites, whatever the search. They stay for 5 minutes (configurable, 0 turns it off) or until
+  the list, above Favorites, whatever the search (configurable). They stay for 5 minutes (configurable, 0 turns it off) or until
   they are ordered. Requests sent by Factory Gauges are not listed.
-- Destinations: the address box menu lists the 3 addresses each Stock Ticker sends to most on top, then the
-  Frogports and Postboxes the client has loaded. Clicking one sends the order there (both configurable).
+- Destinations: the address label is split into three sections with the addresses each Stock Ticker sends to
+  most; clicking one sends the order there. A small arrow lists every saved destination and the loaded
+  Frogports and Postboxes, with a pencil row to type an address by hand. Create's address menu lists the same
+  destinations. All configurable.
 
 ## [0.3.0] - 2026-11-28
 

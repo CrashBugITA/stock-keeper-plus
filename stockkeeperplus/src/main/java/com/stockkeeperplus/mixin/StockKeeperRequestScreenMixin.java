@@ -40,7 +40,13 @@ public abstract class StockKeeperRequestScreenMixin {
 
 	@Inject(method = "getHoveredSlot", at = @At("HEAD"), cancellable = true)
 	private void stockkeeperplus$hideCoveredGrid(int x, int y, CallbackInfoReturnable<Couple<Integer>> cir) {
-		if (!((Object) this instanceof ItemGridCover cover) || !cover.stockkeeperplus$coversItemGrid() || y >= orderY)
+		if (!((Object) this instanceof ItemGridCover cover))
+			return;
+		if (cover.stockkeeperplus$hidesPoint(x, y)) {
+			cir.setReturnValue(noneHovered);
+			return;
+		}
+		if (!cover.stockkeeperplus$coversItemGrid() || y >= orderY)
 			return;
 		// The JEI recipe row (above the order row) is drawn over the covering tabs too, so it stays usable.
 		boolean recipeRow = !recipesToOrder.isEmpty() && y >= orderY - 31 && y < orderY - 31 + rowHeight;
