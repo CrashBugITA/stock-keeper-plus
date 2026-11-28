@@ -7,11 +7,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.simibubi.create.content.logistics.stockTicker.CraftableBigItemStack;
 import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestScreen;
 import com.stockkeeperplus.client.ItemGridCover;
+import com.stockkeeperplus.client.StockKeeperPlusScreen;
 
 import net.createmod.catnip.data.Couple;
 
@@ -44,5 +46,13 @@ public abstract class StockKeeperRequestScreenMixin {
 		boolean recipeRow = !recipesToOrder.isEmpty() && y >= orderY - 31 && y < orderY - 31 + rowHeight;
 		if (!recipeRow)
 			cir.setReturnValue(noneHovered);
+	}
+
+	/** Right before an order goes out (after Create's checks), while the order and recipes are still set. */
+	@Inject(method = "sendIt", at = @At(value = "INVOKE",
+		target = "Lnet/createmod/catnip/platform/services/NetworkHelper;sendToServer(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V"))
+	private void stockkeeperplus$beforeOrderSent(CallbackInfo ci) {
+		if ((Object) this instanceof StockKeeperPlusScreen screen)
+			screen.stockkeeperplus$onOrderSent();
 	}
 }

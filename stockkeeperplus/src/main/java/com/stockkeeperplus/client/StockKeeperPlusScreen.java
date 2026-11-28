@@ -13,6 +13,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.logistics.BigItemStack;
+import com.simibubi.create.content.logistics.packager.InventorySummary;
 import com.simibubi.create.content.logistics.stockTicker.CraftableBigItemStack;
 import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestMenu;
 import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestScreen;
@@ -33,6 +34,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -159,6 +161,8 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 
 	/** targetBECategory of the Favorites header. Never sent to the server (see removed()). */
 	private static final int FAVORITES_CATEGORY = -2;
+	/** targetBECategory of the Recent crafts header. Never sent to the server either. */
+	private static final int RECENT_CRAFTS_CATEGORY = -3;
 
 	@Nullable
 	private List<List<BigItemStack>> lastProcessedItems;
@@ -167,7 +171,12 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 	protected void containerTick() {
 		super.containerTick();
 		checkTabStillVisible();
-		if (displayedItems != lastProcessedItems)
+		if (RecentCrafts.expire(tickerKey()))
+			recentCraftsChanged = true;
+		if (recentCraftsChanged) {
+			recentCraftsChanged = false;
+			rebuildList();
+		} else if (displayedItems != lastProcessedItems)
 			postProcessList();
 		if (tab != TAB_STOCK) {
 			// The search row scrolls with Create's item list; keep it in place under the other tabs.
@@ -195,22 +204,80 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 		for (List<BigItemStack> category : displayedItems)
 			lists.add(mode.sorted(category));
 
-		List<BigItemStack> favorites = collectFavorites(lists, mode);
-		if (!favorites.isEmpty() && !isSchematicListMode()) {
-			if (categories.isEmpty())
-				createMissingCategoryEntries(lists.size());
-			CategoryEntry header = new CategoryEntry(FAVORITES_CATEGORY,
-				Component.translatable("stockkeeperplus.gui.favorites")
-					.getString(),
-				0);
-			lists.add(0, favorites);
-			categories.add(0, header);
-			layoutCategories(lists);
+		if (!isSchematicListMode()) {
+			// Inserted bottom-up: Recent crafts ends up above Favorites.
+			List<BigItemStack> favorites = collectFavorites(lists, mode);
+			List<BigItemStack> recent = collectRecentCrafts();
+			boolean added = addTopCategory(lists, favorites, FAVORITES_CATEGORY, "stockkeeperplus.gui.favorites");
+			added |= addTopCategory(lists, recent, RECENT_CRAFTS_CATEGORY, "stockkeeperplus.gui.recent_crafts");
+			if (added)
+				layoutCategories(lists);
 		}
 
 		displayedItems = lists;
 		lastProcessedItems = lists;
 	}
+
+	private boolean addTopCategory(List<List<BigItemStack>> lists, List<BigItemStack> items, int target, String nameKey) {
+		if (items.isEmpty())
+			return false;
+		if (categories.isEmpty())
+			createMissingCategoryEntries(lists.size());
+		lists.add(0, items);
+		categories.add(0, new CategoryEntry(target, Component.translatable(nameKey)
+			.getString(), 0));
+		return true;
+	}
+
+	/**
+	 * Items recently sent to be crafted that are in stock, most recent first. They ignore the search:
+	 * the point is to watch them without searching for them again.
+	 */
+	private List<BigItemStack> collectRecentCrafts() {
+		if (ClientConfig.recentCraftsMinutes() <= 0 || !usesSavedCart())
+			return List.of();
+		List<ItemStack> recent = RecentCrafts.of(tickerKey());
+		if (recent.isEmpty())
+			return List.of();
+		InventorySummary stock = menu.contentHolder.getLastClientsideStockSnapshotAsSummary();
+		if (stock == null)
+			return List.of();
+		List<BigItemStack> found = new ArrayList<>();
+		for (ItemStack wanted : recent)
+			for (BigItemStack entry : stock.getStacks())
+				if (ItemStack.isSameItemSameComponents(entry.stack, wanted)) {
+					found.add(entry);
+					break;
+				}
+		return found;
+	}
+
+	private String tickerKey() {
+		BlockPos pos = menu.contentHolder.getBlockPos();
+		return menu.contentHolder.getLevel()
+			.dimension()
+			.location() + "@" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
+	}
+
+	/**
+	 * Called by the mixin right before Create sends an order: remembers the results of the crafts
+	 * in it, and forgets the items it takes out.
+	 */
+	public void stockkeeperplus$onOrderSent() {
+		if (ClientConfig.recentCraftsMinutes() <= 0 || !usesSavedCart())
+			return;
+		List<ItemStack> crafted = new ArrayList<>();
+		for (CraftableBigItemStack recipe : recipesToOrder)
+			if (recipe.count > 0)
+				crafted.add(recipe.stack);
+		List<ItemStack> ordered = new ArrayList<>();
+		for (BigItemStack entry : itemsToOrder)
+			ordered.add(entry.stack);
+		RecentCrafts.sent(tickerKey(), crafted, ordered);
+		recentCraftsChanged = true;
+	}
+
+	private boolean recentCraftsChanged;
 
 	private static List<BigItemStack> collectFavorites(List<List<BigItemStack>> lists, SortMode mode) {
 		if (Favorites.isEmpty() || !ClientConfig.favorites())
@@ -287,6 +354,7 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 		// of hidden categories that Create sends to the server.
 		Set<Integer> hidden = accessor().stockkeeperplus$getHiddenCategories();
 		Favorites.setCollapsed(hidden.remove(FAVORITES_CATEGORY), registries());
+		hidden.remove(RECENT_CRAFTS_CATEGORY);
 		saveCart();
 		saveSearch();
 		GaugeTracker.save(registries());

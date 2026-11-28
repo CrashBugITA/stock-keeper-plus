@@ -33,6 +33,9 @@ The mod is optional on both sides: a client with it can join a server without it
   quantity high to low, quantity low to high, name, mod then name. Right click goes back.
 - **Favorites** – `Alt` + click an item to pin it. Favorites get their own category at the top of the list
   and a small star on their slot.
+- **Recent crafts** – items you send to be crafted with JEI's recipe row get their own category at the top
+  for a few minutes (5 by default), whatever the search, so you can see when they are ready. An item leaves
+  it as soon as you order it. Requests sent by Factory Gauges are not listed.
 - **Saved order** – the items in the order (cart) are kept when you close the screen, separately for every
   Stock Ticker. They are still there next time you open it.
 - **Saved search** – the search text is kept too, so the list opens filtered the way you left it.
@@ -90,6 +93,7 @@ Changes apply right away.
 | Sort order | Quantity, high to low | Order of the items in each category (also the sort button) |
 | Remember the order | On | Keep the order when the screen closes, per Stock Ticker |
 | Remember the search | On | Keep the search text when the screen closes, per Stock Ticker |
+| Recent crafts (minutes) | 5 | How long sent crafts stay in the Recent crafts category; 0 turns it off |
 | Favorites | On | `Alt` + click favorites and the Favorites category |
 | Exact counts | On | Amounts in stock and in the order in item tooltips |
 | Numpad Enter sends | On | Numpad `Enter` sends the order |

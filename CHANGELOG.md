@@ -5,6 +5,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Recent crafts: items sent to be crafted from the Stock Keeper (JEI's recipe row) get a category at the top of
+  the list, above Favorites, whatever the search. They stay for 5 minutes (configurable, 0 turns it off) or until
+  they are ordered. Requests sent by Factory Gauges are not listed.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added

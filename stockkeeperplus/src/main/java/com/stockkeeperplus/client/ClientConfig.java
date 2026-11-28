@@ -14,6 +14,7 @@ public final class ClientConfig {
 	public static final ModConfigSpec.BooleanValue REMEMBER_ORDER;
 	public static final ModConfigSpec.BooleanValue REMEMBER_SEARCH;
 	public static final ModConfigSpec.BooleanValue FAVORITES;
+	public static final ModConfigSpec.IntValue RECENT_CRAFTS_MINUTES;
 	public static final ModConfigSpec.BooleanValue COUNT_TOOLTIP;
 	public static final ModConfigSpec.BooleanValue NUMPAD_ENTER_SENDS;
 
@@ -45,6 +46,11 @@ public final class ClientConfig {
 			.comment("Alt + click pins items to a Favorites category at the top of the list.")
 			.translation("stockkeeperplus.configuration.favorites")
 			.define("favorites", true);
+		RECENT_CRAFTS_MINUTES = builder
+			.comment("Minutes that items sent to be crafted stay in a Recent crafts category at the top of the list.",
+				"They also leave it when ordered. 0 turns the category off.")
+			.translation("stockkeeperplus.configuration.recentCraftsMinutes")
+			.defineInRange("recentCraftsMinutes", 5, 0, 120);
 		COUNT_TOOLTIP = builder
 			.comment("Show the exact amount in stock and in the order in item tooltips.")
 			.translation("stockkeeperplus.configuration.countTooltip")
@@ -109,6 +115,10 @@ public final class ClientConfig {
 
 	public static boolean favorites() {
 		return get(FAVORITES);
+	}
+
+	public static int recentCraftsMinutes() {
+		return SPEC.isLoaded() ? RECENT_CRAFTS_MINUTES.get() : 5;
 	}
 
 	public static boolean countTooltip() {
