@@ -40,7 +40,7 @@ The mod is optional on both sides: a client with it can join a server without it
   and a small star on their slot.
 - **Recent crafts** – items you send to be crafted with JEI's recipe row get their own category at the top,
   above Favorites, for a few minutes (5 by default), so you can see when they are ready without searching for
-  them again. By default they show whatever the search. An item leaves the category as soon as you order it
+  them again. They appear as soon as the craft is sent, faded until the first crafted items reach the stock. By default they show whatever the search. An item leaves the category as soon as you order it
   (to take it, or as an ingredient of the next craft). Requests sent by Factory Gauges are not listed.
 - **Saved order** – the items in the order (cart) are kept when you close the screen, separately for every
   Stock Ticker. They are still there next time you open it.

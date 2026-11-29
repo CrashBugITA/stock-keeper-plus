@@ -295,14 +295,93 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 				pool.addAll(category);
 		}
 		List<BigItemStack> found = new ArrayList<>();
-		for (ItemStack wanted : recent)
+		pendingCrafts.clear();
+		for (ItemStack wanted : recent) {
+			BigItemStack match = null;
 			for (BigItemStack entry : pool)
 				if (ItemStack.isSameItemSameComponents(entry.stack, wanted)) {
-					found.add(entry);
+					match = entry;
 					break;
 				}
+			if (match == null && showsPendingCraft(wanted)) {
+				// Not in stock yet: shown at once, faded, until the crafted items arrive.
+				match = new BigItemStack(wanted.copyWithCount(1), 0);
+				pendingCrafts.add(match);
+			}
+			if (match != null)
+				found.add(match);
+		}
 		return found;
 	}
+
+	/** Recent crafts not in stock yet, drawn faded (Create draws nothing for an entry with no items). */
+	private final Set<BigItemStack> pendingCrafts = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+
+	private boolean showsPendingCraft(ItemStack stack) {
+		if (ClientConfig.recentCraftsIgnoreSearch())
+			return true;
+		String search = searchBox.getValue();
+		if (search.isBlank())
+			return true;
+		if (stockkeeperplus$filtersSearch()) {
+			Predicate<ItemStack> filter = JeiStyleSearch.compile(search);
+			return filter == null || filter.test(stack);
+		}
+		return stack.getHoverName()
+			.getString()
+			.toLowerCase(java.util.Locale.ROOT)
+			.contains(search.toLowerCase(java.util.Locale.ROOT));
+	}
+
+	private boolean isPendingCraft(BigItemStack entry) {
+		return pendingCrafts.contains(entry);
+	}
+
+	private boolean pendingCraftUnderMouse(double mouseX, double mouseY) {
+		if (pendingCrafts.isEmpty())
+			return false;
+		Couple<Integer> hovered = accessor().stockkeeperplus$getHoveredSlot((int) mouseX, (int) mouseY);
+		if (hovered == accessor().stockkeeperplus$getNoneHovered() || hovered.getFirst() < 0
+			|| hovered.getFirst() >= displayedItems.size())
+			return false;
+		List<BigItemStack> category = displayedItems.get(hovered.getFirst());
+		return hovered.getSecond() < category.size() && isPendingCraft(category.get(hovered.getSecond()));
+	}
+
+	private void renderPendingCrafts(GuiGraphics graphics, float scroll) {
+		if (pendingCrafts.isEmpty() || tab != TAB_STOCK)
+			return;
+		int itemsX = accessor().stockkeeperplus$getItemsX();
+		int itemsY = accessor().stockkeeperplus$getItemsY();
+		int top = getGuiTop();
+		for (int c = 0; c < displayedItems.size(); c++) {
+			List<BigItemStack> category = displayedItems.get(c);
+			CategoryEntryAccessor entry = categories.isEmpty() ? null : (CategoryEntryAccessor) categories.get(c);
+			if (category.isEmpty() || entry != null && entry.stockkeeperplus$isHidden())
+				continue;
+			int categoryY = entry == null ? 0 : entry.stockkeeperplus$getY();
+			for (int index = 0; index < category.size(); index++) {
+				if (!isPendingCraft(category.get(index)))
+					continue;
+				// Same position and culling as Create's item loop.
+				int pY = itemsY + categoryY + (entry == null ? 4 : ROW_HEIGHT) + (index / COLUMNS) * ROW_HEIGHT;
+				float cullY = pY - scroll * ROW_HEIGHT;
+				if (cullY < top || cullY > top + imageHeight - 72)
+					continue;
+				int x = itemsX + (index % COLUMNS) * 20 + 1;
+				graphics.renderItem(category.get(index).stack, x, pY + 1);
+				graphics.pose()
+					.pushPose();
+				graphics.pose()
+					.translate(0, 0, 200); // over the item: fade it into the panel
+				graphics.fill(x, pY + 1, x + 16, pY + 17, PENDING_FADE);
+				graphics.pose()
+					.popPose();
+			}
+		}
+	}
+
+	private static final int PENDING_FADE = 0x998C5D4B;
 
 	private String tickerKey() {
 		BlockPos pos = menu.contentHolder.getBlockPos();
@@ -663,6 +742,7 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 
 		if (isAdmin())
 			renderShortSearchBarEnd(graphics, x, y);
+		renderPendingCrafts(graphics, scroll);
 		renderFavoriteStars(graphics, scroll);
 
 		if (tab == TAB_STOCK) { // sorting only applies to the item list
@@ -1056,6 +1136,8 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 	private boolean clickWindow(double mouseX, double mouseY, int button) {
 		if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && clickTab(mouseX, mouseY))
 			return true;
+		if (tab == TAB_STOCK && pendingCraftUnderMouse(mouseX, mouseY))
+			return true; // nothing to order yet
 		if (tab != TAB_STOCK && isOverRecipeRow(mouseX, mouseY))
 			return super.mouseClicked(mouseX, mouseY, button);
 		if (tab == TAB_GAUGES) {
@@ -1280,6 +1362,8 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		if (tab == TAB_STOCK && pendingCraftUnderMouse(mouseX, mouseY))
+			return true;
 		if (usesDestinationBar() && destinationBar.mouseScrolled(mouseX, mouseY, scrollY))
 			return true;
 		if (tab != TAB_STOCK && isOverRecipeRow(mouseX, mouseY))

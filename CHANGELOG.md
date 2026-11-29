@@ -6,6 +6,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Recent crafts appear as soon as the craft is sent, faded until the crafted items reach the stock.
 - Sending an order clears the search, so the next opening starts from the whole list instead of the search
   used for that order (configurable).
 
