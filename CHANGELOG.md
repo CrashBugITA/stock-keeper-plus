@@ -5,12 +5,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-29
+
 ### Added
 - The search works like JEI's: every word must match in any order (`mech a` finds Mechanical Arm), with `|`,
   `-word`, quotes and the `@ # $ % &` prefixes, following JEI's own search settings. Configurable.
 - Recent crafts: items sent to be crafted from the Stock Keeper (JEI's recipe row) get a category at the top of
-  the list, above Favorites, whatever the search (configurable). They stay for 5 minutes (configurable, 0 turns it off) or until
-  they are ordered. Requests sent by Factory Gauges are not listed.
+  the list, above Favorites, whatever the search (configurable). They stay for 5 minutes (configurable, 0 turns
+  it off) or until they are ordered. Requests sent by Factory Gauges are not listed.
 - Destinations: the address label is split into three sections with the addresses each Stock Ticker sends to
   most; clicking one sends the order there. A small arrow lists every saved destination and the loaded
   Frogports and Postboxes, with a pencil row to type an address by hand. Create's address menu lists the same
@@ -56,6 +58,7 @@ First public release, for Minecraft 1.21.1, NeoForge 21.1.219+ and Create 6.0.10
 - Optional server part: container contents and gauges or containers outside the client's loaded chunks.
 - English and Italian translations.
 
-[Unreleased]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/CrashBugITA/stock-keeper-plus/releases/tag/v0.2.0
