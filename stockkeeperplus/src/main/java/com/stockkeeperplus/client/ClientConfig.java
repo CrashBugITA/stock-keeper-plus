@@ -14,6 +14,7 @@ public final class ClientConfig {
 	public static final ModConfigSpec.BooleanValue REMEMBER_ORDER;
 	public static final ModConfigSpec.BooleanValue REMEMBER_SEARCH;
 	public static final ModConfigSpec.BooleanValue FAVORITES;
+	public static final ModConfigSpec.BooleanValue JEI_SEARCH;
 	public static final ModConfigSpec.IntValue RECENT_CRAFTS_MINUTES;
 	public static final ModConfigSpec.BooleanValue RECENT_CRAFTS_IGNORE_SEARCH;
 	public static final ModConfigSpec.BooleanValue COUNT_TOOLTIP;
@@ -46,6 +47,12 @@ public final class ClientConfig {
 			.comment("Keep the search text when the screen closes, separately for every Stock Ticker.")
 			.translation("stockkeeperplus.configuration.rememberSearch")
 			.define("rememberSearch", true);
+		JEI_SEARCH = builder
+			.comment("Search like JEI: every word must match, in any order (\"mech a\" finds Mechanical Arm),",
+				"| for alternatives, -word to exclude, quotes for phrases, @ mod, # tag, $ tooltip, % creative tab, & id.",
+				"Follows JEI's own search settings. Off: Create's search, the whole text as one string.")
+			.translation("stockkeeperplus.configuration.jeiSearch")
+			.define("jeiSearch", true);
 		FAVORITES = builder
 			.comment("Alt + click pins items to a Favorites category at the top of the list.")
 			.translation("stockkeeperplus.configuration.favorites")
@@ -133,6 +140,10 @@ public final class ClientConfig {
 
 	public static boolean rememberSearch() {
 		return get(REMEMBER_SEARCH);
+	}
+
+	public static boolean jeiSearch() {
+		return get(JEI_SEARCH);
 	}
 
 	public static boolean favorites() {

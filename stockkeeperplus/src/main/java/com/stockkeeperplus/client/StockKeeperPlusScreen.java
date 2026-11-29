@@ -3,6 +3,7 @@ package com.stockkeeperplus.client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
@@ -211,6 +212,7 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 		List<List<BigItemStack>> lists = new ArrayList<>(displayedItems.size() + 1);
 		for (List<BigItemStack> category : displayedItems)
 			lists.add(mode.sorted(category));
+		boolean filtered = applySearch(lists);
 
 		if (!isSchematicListMode()) {
 			// Inserted bottom-up: Recent crafts ends up above Favorites.
@@ -218,12 +220,47 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 			List<BigItemStack> recent = collectRecentCrafts(lists);
 			boolean added = addTopCategory(lists, favorites, FAVORITES_CATEGORY, "stockkeeperplus.gui.favorites");
 			added |= addTopCategory(lists, recent, RECENT_CRAFTS_CATEGORY, "stockkeeperplus.gui.recent_crafts");
-			if (added)
+			if (added || filtered)
 				layoutCategories(lists);
+		} else if (filtered) {
+			layoutCategories(lists);
 		}
 
 		displayedItems = lists;
 		lastProcessedItems = lists;
+	}
+
+	@Override
+	public boolean stockkeeperplus$filtersSearch() {
+		return ClientConfig.jeiSearch() && !isSchematicListMode();
+	}
+
+	/**
+	 * The JEI-style search: Create listed every item (see the mixin), keep those that match. Like
+	 * Create, the headers go away when only the last category ("Unsorted") has anything left.
+	 * Returns true if the lists were filtered.
+	 */
+	private boolean applySearch(List<List<BigItemStack>> lists) {
+		if (!stockkeeperplus$filtersSearch())
+			return false;
+		Predicate<ItemStack> filter = JeiStyleSearch.compile(searchBox.getValue());
+		if (filter == null)
+			return false;
+		boolean otherThanLast = false;
+		for (int i = 0; i < lists.size(); i++) {
+			List<BigItemStack> kept = new ArrayList<>();
+			for (BigItemStack entry : lists.get(i))
+				if (filter.test(entry.stack))
+					kept.add(entry);
+			lists.set(i, kept);
+			if (!kept.isEmpty() && i < lists.size() - 1)
+				otherThanLast = true;
+		}
+		if (!otherThanLast)
+			categories.clear();
+		else if (categories.isEmpty())
+			createMissingCategoryEntries(lists.size());
+		return true;
 	}
 
 	private boolean addTopCategory(List<List<BigItemStack>> lists, List<BigItemStack> items, int target, String nameKey) {

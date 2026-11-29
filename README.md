@@ -31,6 +31,10 @@ The mod is optional on both sides: a client with it can join a server without it
 
 - **Sorting** – a button next to the search bar cycles the order of the items in each category:
   quantity high to low, quantity low to high, name, mod then name. Right click goes back.
+- **Search like JEI** – the search box understands JEI's syntax: every word must match, in any order
+  (`mech a` finds Mechanical Arm), `|` for alternatives, `-word` to exclude, `"quotes"` for a phrase,
+  `@` mod, `#` tag, `$` tooltip, `%` creative tab, `&` item id. It follows JEI's own search settings
+  (which prefixes are needed, searched without prefix or off).
 - **Favorites** – `Alt` + click an item to pin it. Favorites get their own category at the top of the list
   and a small star on their slot.
 - **Recent crafts** – items you send to be crafted with JEI's recipe row get their own category at the top
@@ -100,6 +104,7 @@ Changes apply right away.
 | Remember the search | On | Keep the search text when the screen closes, per Stock Ticker |
 | Recent crafts (minutes) | 5 | How long sent crafts stay in the Recent crafts category; 0 turns it off |
 | Recent crafts ignore the search | On | Show recent crafts whatever the search; off, only those that match it |
+| JEI-style search | On | Search with JEI's syntax and settings; off, Create's search (the whole text as one string) |
 | Favorites | On | `Alt` + click favorites and the Favorites category |
 | Exact counts | On | Amounts in stock and in the order in item tooltips |
 | Destination buttons | On | The three destination sections and the list, in place of the address box |

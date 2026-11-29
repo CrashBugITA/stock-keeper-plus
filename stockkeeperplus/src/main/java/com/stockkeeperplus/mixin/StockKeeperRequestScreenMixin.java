@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -16,6 +17,7 @@ import com.stockkeeperplus.client.ItemGridCover;
 import com.stockkeeperplus.client.StockKeeperPlusScreen;
 
 import net.createmod.catnip.data.Couple;
+import net.minecraft.client.gui.components.EditBox;
 
 /**
  * While the Factory Gauges tab covers the item grid, nothing above the order row counts as hovered:
@@ -60,5 +62,17 @@ public abstract class StockKeeperRequestScreenMixin {
 	private void stockkeeperplus$beforeOrderSent(CallbackInfo ci) {
 		if ((Object) this instanceof StockKeeperPlusScreen screen)
 			screen.stockkeeperplus$onOrderSent();
+	}
+
+	/**
+	 * With the JEI-style search on, Create lists everything as if the search were empty, and the
+	 * screen filters the list itself right after (see StockKeeperPlusScreen.postProcessList).
+	 */
+	@Redirect(method = "refreshSearchResults", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/components/EditBox;getValue()Ljava/lang/String;"))
+	private String stockkeeperplus$searchSeenByCreate(EditBox searchBox) {
+		if ((Object) this instanceof ItemGridCover cover && cover.stockkeeperplus$filtersSearch())
+			return "";
+		return searchBox.getValue();
 	}
 }

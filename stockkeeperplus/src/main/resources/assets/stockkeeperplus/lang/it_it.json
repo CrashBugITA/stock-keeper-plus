@@ -65,6 +65,8 @@
   "stockkeeperplus.configuration.rememberOrder.tooltip": "Tiene l'ordine quando chiudi la schermata, separato per ogni gestore merci.",
   "stockkeeperplus.configuration.rememberSearch": "Ricorda la ricerca",
   "stockkeeperplus.configuration.rememberSearch.tooltip": "Tiene il testo della ricerca quando chiudi la schermata, separato per ogni gestore merci.",
+  "stockkeeperplus.configuration.jeiSearch": "Ricerca come JEI",
+  "stockkeeperplus.configuration.jeiSearch.tooltip": "Cerca come JEI: ogni parola deve corrispondere, in qualsiasi ordine (\"mech a\" trova Mechanical Arm), | per le alternative, -parola per escludere, virgolette per le frasi, @ mod, # tag, $ tooltip, % scheda creativa, & id. Segue le impostazioni di ricerca di JEI. Disattivato: la ricerca di Create.",
   "stockkeeperplus.configuration.favorites": "Preferiti",
   "stockkeeperplus.configuration.favorites.tooltip": "Alt + clic fissa gli oggetti in una categoria Preferiti in cima alla lista.",
   "stockkeeperplus.configuration.recentCraftsMinutes": "Craft recenti (minuti)",
