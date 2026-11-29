@@ -36,6 +36,7 @@ The mod is optional on both sides: a client with it can join a server without it
   (`mech a` finds Mechanical Arm), `|` for alternatives, `-word` to exclude, `"quotes"` for a phrase,
   `@` mod, `#` tag, `$` tooltip, `%` creative tab, `&` item id. It follows JEI's own search settings
   (which prefixes are needed, searched without prefix or off).
+  Clicking the search box from another tab goes back to the Stock tab.
 - **Favorites** – `Alt` + click an item to pin it. Favorites get their own category at the top of the list
   and a small star on their slot.
 - **Recent crafts** – items you send to be crafted with JEI's recipe row get their own category at the top,

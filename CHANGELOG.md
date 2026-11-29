@@ -10,6 +10,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Sending an order clears the search, so the next opening starts from the whole list instead of the search
   used for that order (configurable).
 
+### Changed
+- Clicking the search box (or `Ctrl` + `F`) on the Factory Gauges or Storage tab goes back to the Stock tab.
+
 ## [0.4.0] - 2026-11-29
 
 ### Added

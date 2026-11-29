@@ -929,6 +929,7 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 	}
 
 	private void focusSearch() {
+		setTab(TAB_STOCK);
 		addressBox.setFocused(false);
 		searchBox.setFocused(true);
 		searchBox.moveCursorToEnd(false);
@@ -1136,6 +1137,9 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 	private boolean clickWindow(double mouseX, double mouseY, int button) {
 		if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && clickTab(mouseX, mouseY))
 			return true;
+		// The search filters the item list, so clicking it from another tab goes back to the list.
+		if (tab != TAB_STOCK && searchBox.isMouseOver(mouseX, mouseY))
+			setTab(TAB_STOCK);
 		if (tab == TAB_STOCK && pendingCraftUnderMouse(mouseX, mouseY))
 			return true; // nothing to order yet
 		if (tab != TAB_STOCK && isOverRecipeRow(mouseX, mouseY))
