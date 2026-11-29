@@ -65,6 +65,8 @@
   "stockkeeperplus.configuration.rememberOrder.tooltip": "Keep the order when the screen closes, separately for every Stock Ticker.",
   "stockkeeperplus.configuration.rememberSearch": "Remember the search",
   "stockkeeperplus.configuration.rememberSearch.tooltip": "Keep the search text when the screen closes, separately for every Stock Ticker.",
+  "stockkeeperplus.configuration.clearSearchOnSend": "Clear the search on send",
+  "stockkeeperplus.configuration.clearSearchOnSend.tooltip": "Clear the search when an order is sent, so the next opening starts from the whole list.",
   "stockkeeperplus.configuration.jeiSearch": "JEI-style search",
   "stockkeeperplus.configuration.jeiSearch.tooltip": "Search like JEI: every word must match, in any order (\"mech a\" finds Mechanical Arm), | for alternatives, -word to exclude, quotes for phrases, @ mod, # tag, $ tooltip, % creative tab, & id. Follows JEI's own search settings. Off: Create's search.",
   "stockkeeperplus.configuration.favorites": "Favorites",

@@ -180,6 +180,7 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 		super.containerTick();
 		checkTabStillVisible();
 		tickDestinationBar();
+		tickClearSearch();
 		if (RecentCrafts.expire(tickerKey()))
 			recentCraftsChanged = true;
 		if (recentCraftsChanged) {
@@ -321,6 +322,8 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 			.dimension(), menu.contentHolder.getBlockPos(), addressBox.getValue()
 				.trim());
 		destinationsChanged = true;
+		if (ClientConfig.clearSearchOnSend())
+			clearSearchAfterSend = true;
 		if (ClientConfig.recentCraftsMinutes() <= 0)
 			return;
 		List<ItemStack> crafted = new ArrayList<>();
@@ -335,6 +338,20 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 	}
 
 	private boolean recentCraftsChanged;
+	/** Set when an order goes out; the search is cleared on the next tick, after Create is done sending. */
+	private boolean clearSearchAfterSend;
+
+	private void tickClearSearch() {
+		if (!clearSearchAfterSend)
+			return;
+		clearSearchAfterSend = false;
+		if (searchBox.getValue()
+			.isEmpty())
+			return;
+		searchBox.setValue("");
+		refreshSearchNextTick = true;
+		accessor().stockkeeperplus$syncJEI(false);
+	}
 
 	// ---------------------------------------------------------------------------------------------
 	// Destinations in the address box menu
@@ -527,6 +544,8 @@ public class StockKeeperPlusScreen extends StockKeeperRequestScreen implements I
 		Favorites.setCollapsed(hidden.remove(FAVORITES_CATEGORY), registries());
 		hidden.remove(RECENT_CRAFTS_CATEGORY);
 		saveCart();
+		if (clearSearchAfterSend) // sent and closed within the same tick
+			searchBox.setValue("");
 		saveSearch();
 		GaugeTracker.save(registries());
 		StorageTracker.save();

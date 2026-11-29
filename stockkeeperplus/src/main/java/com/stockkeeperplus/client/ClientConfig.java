@@ -13,6 +13,7 @@ public final class ClientConfig {
 	public static final ModConfigSpec.EnumValue<SortMode> SORT_MODE;
 	public static final ModConfigSpec.BooleanValue REMEMBER_ORDER;
 	public static final ModConfigSpec.BooleanValue REMEMBER_SEARCH;
+	public static final ModConfigSpec.BooleanValue CLEAR_SEARCH_ON_SEND;
 	public static final ModConfigSpec.BooleanValue FAVORITES;
 	public static final ModConfigSpec.BooleanValue JEI_SEARCH;
 	public static final ModConfigSpec.IntValue RECENT_CRAFTS_MINUTES;
@@ -47,6 +48,10 @@ public final class ClientConfig {
 			.comment("Keep the search text when the screen closes, separately for every Stock Ticker.")
 			.translation("stockkeeperplus.configuration.rememberSearch")
 			.define("rememberSearch", true);
+		CLEAR_SEARCH_ON_SEND = builder
+			.comment("Clear the search when an order is sent, so the next opening starts from the whole list.")
+			.translation("stockkeeperplus.configuration.clearSearchOnSend")
+			.define("clearSearchOnSend", true);
 		JEI_SEARCH = builder
 			.comment("Search like JEI: every word must match, in any order (\"mech a\" finds Mechanical Arm),",
 				"| for alternatives, -word to exclude, quotes for phrases, @ mod, # tag, $ tooltip, % creative tab, & id.",
@@ -136,6 +141,10 @@ public final class ClientConfig {
 
 	public static boolean rememberOrder() {
 		return get(REMEMBER_ORDER);
+	}
+
+	public static boolean clearSearchOnSend() {
+		return get(CLEAR_SEARCH_ON_SEND);
 	}
 
 	public static boolean rememberSearch() {

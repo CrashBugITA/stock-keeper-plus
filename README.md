@@ -44,7 +44,8 @@ The mod is optional on both sides: a client with it can join a server without it
   (to take it, or as an ingredient of the next craft). Requests sent by Factory Gauges are not listed.
 - **Saved order** – the items in the order (cart) are kept when you close the screen, separately for every
   Stock Ticker. They are still there next time you open it.
-- **Saved search** – the search text is kept too, so the list opens filtered the way you left it.
+- **Saved search** – the search text is kept too, so the list opens filtered the way you left it. Sending
+  an order clears it, so after a craft or a pickup the next opening starts from the whole list.
 - **Exact counts** – item tooltips show the exact amount in stock and in the order, with stacks the way
   Create writes them on clipboards: `12,345 | 192▤ +57`.
 - **Collapse / expand all** – two buttons close or open every category at once.
@@ -116,6 +117,7 @@ options the next time the screen opens).
 | Sort order | Quantity, high to low | Order of the items in each category (also the sort button) |
 | Remember the order | On | Keep the order when the screen closes, per Stock Ticker |
 | Remember the search | On | Keep the search text when the screen closes, per Stock Ticker |
+| Clear the search on send | On | Sending an order clears the search |
 | Recent crafts (minutes) | 5 | How long sent crafts stay in the Recent crafts category; 0 turns it off |
 | Recent crafts ignore the search | On | Show recent crafts whatever the search; off, only those that match it |
 | JEI-style search | On | Search with JEI's syntax and settings; off, Create's search (the whole text as one string) |
