@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-03
+
 ### Added
 - Recent crafts appear as soon as the craft is sent, faded until the crafted items reach the stock.
 - Sending an order clears the search, so the next opening starts from the whole list instead of the search
@@ -66,7 +68,8 @@ First public release, for Minecraft 1.21.1, NeoForge 21.1.219+ and Create 6.0.10
 - Optional server part: container contents and gauges or containers outside the client's loaded chunks.
 - English and Italian translations.
 
-[Unreleased]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/CrashBugITA/stock-keeper-plus/releases/tag/v0.2.0
