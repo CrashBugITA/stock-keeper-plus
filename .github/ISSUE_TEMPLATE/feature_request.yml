@@ -1,0 +1,11 @@
+name: Feature request
+description: An idea for the Stock Keeper screen
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: What you want to do in game and what gets in the way today.
+    validations:
+      required: true

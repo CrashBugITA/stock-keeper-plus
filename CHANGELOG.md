@@ -1,9 +1,18 @@
 # Changelog
 
-All notable changes to Stock Keeper Plus. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+All notable changes to Create: Stock Keeper Plus. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Changed
+- The mod is now called **Create: Stock Keeper Plus** (in the Mods list, controls and config screen). Its id,
+  jar name, config file and saved data are unchanged.
+- Saved data (orders, searches, destinations, favorites, groups, remembered gauges and containers) moved from
+  `config/stockkeeperplus/` to a `stockkeeperplus/` folder in the game directory, so modpacks that ship
+  `config/` no longer carry it. Existing data is moved on the first start.
+- The Mods list shows the author, a link to the project page and to the issue tracker; JEI and
+  Create: Remote Terminal are declared as optional dependencies.
 
 ## [0.5.0] - 2026-12-03
 
