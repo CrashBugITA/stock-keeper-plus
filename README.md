@@ -1,4 +1,4 @@
-# Stock Keeper Plus
+# Create: Stock Keeper Plus
 
 Quality-of-life improvements for **Create**'s Stock Keeper screen: a search that works like JEI's, sorting,
 favorites, recent crafts, one-click destinations, a saved order and search, exact counts, keyboard shortcuts,
@@ -109,7 +109,7 @@ The recipe row that JEI's `+` button adds above the order works on every tab.
 
 ## Configuration
 
-Open it from the Mods list (Stock Keeper Plus > Config) or edit `config/stockkeeperplus-client.toml`.
+Open it from the Mods list (Create: Stock Keeper Plus > Config) or edit `config/stockkeeperplus-client.toml`.
 The settings are on the client, so every player picks their own. Changes apply right away (the destination
 options the next time the screen opens).
 
@@ -134,7 +134,9 @@ options the next time the screen opens).
 | Animations | On | Request flashes and moving arrows on the gauge map |
 
 Saved orders, searches, destination counts, favorites, groups and the remembered gauges and containers are
-stored per world in `config/stockkeeperplus/`. Recent crafts are kept in memory only.
+stored per world in the `stockkeeperplus/` folder of the game directory (next to `mods/` and `config/`), so
+modpacks that ship `config/` do not carry them. Versions up to 0.5.0 kept them in `config/stockkeeperplus/`;
+they are moved there on the first start. Recent crafts are kept in memory only.
 
 ## Building
 
@@ -146,6 +148,18 @@ cd stockkeeperplus
 ```
 
 The jar ends up in `stockkeeperplus/build/libs/`.
+
+## Translations
+
+The mod speaks English and Italian. Translations are welcome: copy
+[`en_us.json`](stockkeeperplus/src/main/resources/assets/stockkeeperplus/lang/en_us.json) to your language's code
+(for example `de_de.json`), translate the values and open a pull request. Use Create's own terms for its blocks
+and items, as the Italian file does.
+
+## Bugs and ideas
+
+Open an [issue](../../issues/new/choose). For a bug, say which versions of the mod, Create and NeoForge you use
+and attach the log (`logs/latest.log`, through [mclo.gs](https://mclo.gs)).
 
 ## License
 

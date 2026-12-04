@@ -1,17 +1,20 @@
 modLoader = "javafml"
 loaderVersion = "[4,)"
 license = "${mod_license}"
+issueTrackerURL = "${mod_issues_url}"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
+displayURL = "${mod_homepage_url}"
+authors = "${mod_authors}"
+credits = "Built on Create by the Creators of Create. Search syntax modelled on JEI by mezz."
 description = '''
 Quality-of-life improvements for the Create Stock Keeper request screen (also in Create: Remote Terminal).
 Works on the client alone; installed on the server too (or in single player) it also shows what is inside
 each container and every gauge of the network.
 '''
-authors = "Stock Keeper Plus contributors"
 # Optional on both sides: clients and servers without it can still connect.
 displayTest = "IGNORE_ALL_VERSION"
 
@@ -38,3 +41,18 @@ type = "required"
 versionRange = "[6.0.10,6.1)"
 ordering = "AFTER"
 side = "BOTH"
+
+# Optional: when present, load after them. Their absence changes nothing.
+[[dependencies.${mod_id}]]
+modId = "jei"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "createterminal"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "CLIENT"
