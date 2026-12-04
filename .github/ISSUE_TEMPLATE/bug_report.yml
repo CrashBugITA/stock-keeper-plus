@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work or the game crashes
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: mod
+    attributes:
+      label: "Create: Stock Keeper Plus version"
+      placeholder: "0.6.0"
+    validations:
+      required: true
+  - type: input
+    id: create
+    attributes:
+      label: Create version
+      placeholder: "6.0.10"
+    validations:
+      required: true
+  - type: input
+    id: neoforge
+    attributes:
+      label: NeoForge version
+      placeholder: "21.1.219"
+    validations:
+      required: true
+  - type: input
+    id: others
+    attributes:
+      label: "JEI, Create: Remote Terminal and other relevant mods, with versions"
+  - type: dropdown
+    id: side
+    attributes:
+      label: Where is the mod installed
+      options:
+        - Single player
+        - Client only (server without the mod)
+        - Client and server
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or crash report
+      description: Upload logs/latest.log or the crash report to https://mclo.gs and paste the link here.
