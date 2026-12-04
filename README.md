@@ -1,4 +1,4 @@
-# Stock Keeper Plus
+# Create: Stock Keeper Plus
 
 Quality-of-life improvements for **Create**'s Stock Keeper screen: a search that works like JEI's, sorting,
 favorites, recent crafts, one-click destinations, a saved order and search, exact counts, keyboard shortcuts,
@@ -30,6 +30,8 @@ The mod is optional on both sides: a client with it can join a server without it
 
 ### Stock tab
 
+![Recent crafts, favorites and the collapse / expand buttons](docs/screenshots/4-recent-crafts-favorites.png)
+
 - **Sorting** – a button next to the search bar cycles the order of the items in each category:
   quantity high to low, quantity low to high, name, mod then name. Right click goes back.
 - **Search like JEI** – the search box understands JEI's syntax: every word must match, in any order
@@ -53,6 +55,8 @@ The mod is optional on both sides: a client with it can join a server without it
 
 ### Destinations
 
+![The address label split into the three most used destinations](docs/screenshots/2-destinations.png)
+
 The address label is split into three sections, like tickets along tear lines, holding the addresses this
 Stock Ticker sends to most (counted from the orders you send yourself, so automated requests do not count).
 
@@ -66,7 +70,11 @@ Stock Ticker sends to most (counted from the orders you send yourself, so automa
 
 Every part can be turned off per player, down to Create's plain text box.
 
+![The list of saved destinations with the pencil row](docs/screenshots/3-destination-list.png)
+
 ### Factory Gauges tab
+
+![Map of the Factory Gauges with Create's arrows](docs/screenshots/5-factory-gauges.png)
 
 A 2D view of the Factory Gauge walls connected to the network, drawn like the real gauges:
 
@@ -80,6 +88,8 @@ A 2D view of the Factory Gauge walls connected to the network, drawn like the re
 Gauges that are not loaded keep the values from the last time they were seen.
 
 ### Storage tab
+
+![Storage tab with network fill, containers and groups](docs/screenshots/1-storage-tab.png)
 
 - One row per container on the network (Item Vaults, chests, barrels, any modded inventory behind a Stock
   Link), with its size and how full it is.
@@ -109,32 +119,51 @@ The recipe row that JEI's `+` button adds above the order works on every tab.
 
 ## Configuration
 
-Open it from the Mods list (Stock Keeper Plus > Config) or edit `config/stockkeeperplus-client.toml`.
-The settings are on the client, so every player picks their own. Changes apply right away (the destination
-options the next time the screen opens).
+Every player picks their own settings: they live on the client, so a server cannot change them. Open them from
+the Mods list (**Create: Stock Keeper Plus → Config → Client settings**) or edit
+`config/stockkeeperplus-client.toml`. Changes apply right away; the destination options the next time the
+screen opens.
 
-| Option | Default | What it does |
-|---|---|---|
-| Sort order | Quantity, high to low | Order of the items in each category (also the sort button) |
-| Remember the order | On | Keep the order when the screen closes, per Stock Ticker |
-| Remember the search | On | Keep the search text when the screen closes, per Stock Ticker |
-| Clear the search on send | On | Sending an order clears the search |
-| Recent crafts (minutes) | 5 | How long sent crafts stay in the Recent crafts category; 0 turns it off |
-| Recent crafts ignore the search | On | Show recent crafts whatever the search; off, only those that match it |
-| JEI-style search | On | Search with JEI's syntax and settings; off, Create's search (the whole text as one string) |
-| Favorites | On | `Alt` + click favorites and the Favorites category |
-| Exact counts | On | Amounts in stock and in the order in item tooltips |
-| Destination buttons | On | The three destination sections and the list, in place of the address box |
-| Destinations in the address menu | On | Most used addresses and loaded Frogports / Postboxes in the address menu |
-| Picking a destination sends | On | Clicking a destination (a section, the list or the address menu) sends the order |
-| Numpad Enter sends | On | Numpad `Enter` sends the order |
-| Factory Gauges tab | On | Show the gauge map tab |
-| Storage tab | On | Show the containers tab |
-| Storage bar | On | Show the fill bar under the order slots |
-| Animations | On | Request flashes and moving arrows on the gauge map |
+The screen has three groups. Each row gives the name on the screen, the key in the file and the default.
+
+### Stock Keeper
+
+| Option | Key | Default | What it does |
+|---|---|---|---|
+| Sort order | `sortMode` | Quantity, high to low | Order of the items in each category; the sort button changes it too |
+| Remember the order | `rememberOrder` | On | Keep the order when the screen closes, per Stock Ticker |
+| Remember the search | `rememberSearch` | On | Keep the search text when the screen closes, per Stock Ticker |
+| Clear the search on send | `clearSearchOnSend` | On | Sending an order clears the search |
+| JEI-style search | `jeiSearch` | On | Search with JEI's syntax and settings; off, Create's search (the whole text as one string) |
+| Favorites | `favorites` | On | `Alt` + click favorites and the Favorites category |
+| Recent crafts (minutes) | `recentCraftsMinutes` | 5 (0–120) | How long sent crafts stay in the Recent crafts category; 0 turns it off |
+| Recent crafts ignore the search | `recentCraftsIgnoreSearch` | On | Show recent crafts whatever the search; off, only those that match it |
+| Exact counts | `countTooltip` | On | Amounts in stock and in the order in item tooltips |
+| Numpad Enter sends | `numpadEnterSends` | On | Numpad `Enter` sends the order, like `Shift` + `Enter` |
+| Destination buttons | `destinationButtons` | On | The three destination sections and the list, in place of the address box |
+| Destinations in the address menu | `destinationMenu` | On | Most used addresses and loaded Frogports / Postboxes in Create's address menu |
+| Picking a destination sends | `pickDestinationSends` | On | Clicking a destination (a section, the list or the address menu) sends the order |
+
+### Tabs
+
+| Option | Key | Default | What it does |
+|---|---|---|---|
+| Factory Gauges tab | `gaugesTab` | On | Show the gauge map tab |
+| Storage tab | `storageTab` | On | Show the containers tab |
+| Storage bar | `storageBar` | On | Show the fill bar under the order slots |
+
+### Factory Gauges
+
+| Option | Key | Default | What it does |
+|---|---|---|---|
+| Animations | `animations` | On | Request flashes and moving arrows on the gauge map |
+
+### Saved data
 
 Saved orders, searches, destination counts, favorites, groups and the remembered gauges and containers are
-stored per world in `config/stockkeeperplus/`. Recent crafts are kept in memory only.
+stored per world in the `stockkeeperplus/` folder of the game directory (next to `mods/` and `config/`), so
+modpacks that ship `config/` do not carry them. Versions up to 0.5.0 kept them in `config/stockkeeperplus/`;
+they are moved there on the first start. Recent crafts are kept in memory only.
 
 ## Building
 
@@ -146,6 +175,18 @@ cd stockkeeperplus
 ```
 
 The jar ends up in `stockkeeperplus/build/libs/`.
+
+## Translations
+
+The mod speaks English and Italian. Translations are welcome: copy
+[`en_us.json`](stockkeeperplus/src/main/resources/assets/stockkeeperplus/lang/en_us.json) to your language's code
+(for example `de_de.json`), translate the values and open a pull request. Use Create's own terms for its blocks
+and items, as the Italian file does.
+
+## Bugs and ideas
+
+Open an [issue](../../issues/new/choose). For a bug, say which versions of the mod, Create and NeoForge you use
+and attach the log (`logs/latest.log`, through [mclo.gs](https://mclo.gs)).
 
 ## License
 

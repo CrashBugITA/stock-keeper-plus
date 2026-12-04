@@ -1,6 +1,7 @@
 plugins {
     id "java-library"
     id "net.neoforged.moddev" version "2.0.107"
+    id "me.modmuss50.mod-publish-plugin" version "2.2.1"
 }
 
 version = mod_version
@@ -125,6 +126,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     var replaceProperties = [
         minecraft_version: minecraft_version, neo_version: neo_version,
         mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_license: mod_license,
+        mod_authors: mod_authors, mod_homepage_url: mod_homepage_url, mod_issues_url: mod_issues_url,
         create_version: create_version
     ]
     inputs.properties replaceProperties
@@ -136,3 +138,65 @@ sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach { options.encoding = "UTF-8" }
+
+// --- Publishing -----------------------------------------------------------------------------------
+// ./gradlew publishMods uploads build/libs/<mod>-<version>.jar to GitHub Releases, Modrinth and
+// CurseForge in one go, with the changelog taken from this version's section of CHANGELOG.md.
+// It runs from .github/workflows/publish.yml when a v* tag is pushed. A platform is skipped while its
+// project id in gradle.properties is empty, and without the tokens (MODRINTH_TOKEN, CURSEFORGE_TOKEN,
+// GITHUB_TOKEN) it is a dry run that writes what it would upload under build/publishMods/.
+
+/** The body of the "## [<version>]" section of CHANGELOG.md, without the heading. */
+def changelogFor(String version) {
+    def lines = rootProject.file("../CHANGELOG.md").readLines("UTF-8")
+    def start = lines.findIndexOf { it.startsWith("## [${version}]") }
+    if (start < 0)
+        throw new GradleException("CHANGELOG.md has no section for ${version}")
+    def end = lines.findIndexOf(start + 1) { it.startsWith("## ") }
+    def body = lines.subList(start + 1, end < 0 ? lines.size() : end).join("\n").trim()
+    return body + "\n\nFull changelog: [CHANGELOG.md](${mod_homepage_url}/blob/main/CHANGELOG.md)"
+}
+
+publishMods {
+    file = tasks.named("jar").flatMap { it.archiveFile }
+    displayName = "${mod_name} ${mod_version}"
+    version = mod_version
+    changelog = providers.provider { changelogFor(mod_version) }
+    type = STABLE
+    modLoaders.add("neoforge")
+    dryRun = providers.environmentVariable("PUBLISH_DRY_RUN").map { it == "true" }.orElse(
+        providers.environmentVariable("GITHUB_TOKEN").map { false }.orElse(true))
+
+    if (!modrinth_project_id.isBlank()) {
+        modrinth {
+            projectId = modrinth_project_id
+            accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+            minecraftVersions.add(minecraft_version)
+            // Works on the client alone; the server side only adds container contents and far gauges.
+            environment = CLIENT_ONLY_SERVER_OPTIONAL
+            requires { slug = "create" }
+            optional { slug = "jei" }
+            optional { slug = "create-remote-terminal" }
+        }
+    }
+
+    if (!curseforge_project_id.isBlank()) {
+        curseforge {
+            projectId = curseforge_project_id
+            accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
+            minecraftVersions.add(minecraft_version)
+            javaVersions.add(JavaVersion.VERSION_21)
+            client = true
+            server = true
+            requires("create")
+            optional("jei")
+        }
+    }
+
+    github {
+        repository = "CrashBugITA/stock-keeper-plus"
+        accessToken = providers.environmentVariable("GITHUB_TOKEN")
+        commitish = "main"
+        tagName = "v${mod_version}"
+    }
+}
