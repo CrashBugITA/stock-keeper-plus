@@ -30,6 +30,8 @@ The mod is optional on both sides: a client with it can join a server without it
 
 ### Stock tab
 
+![Recent crafts, favorites and the collapse / expand buttons](docs/screenshots/4-recent-crafts-favorites.png)
+
 - **Sorting** – a button next to the search bar cycles the order of the items in each category:
   quantity high to low, quantity low to high, name, mod then name. Right click goes back.
 - **Search like JEI** – the search box understands JEI's syntax: every word must match, in any order
@@ -53,6 +55,8 @@ The mod is optional on both sides: a client with it can join a server without it
 
 ### Destinations
 
+![The address label split into the three most used destinations](docs/screenshots/2-destinations.png)
+
 The address label is split into three sections, like tickets along tear lines, holding the addresses this
 Stock Ticker sends to most (counted from the orders you send yourself, so automated requests do not count).
 
@@ -66,7 +70,11 @@ Stock Ticker sends to most (counted from the orders you send yourself, so automa
 
 Every part can be turned off per player, down to Create's plain text box.
 
+![The list of saved destinations with the pencil row](docs/screenshots/3-destination-list.png)
+
 ### Factory Gauges tab
+
+![Map of the Factory Gauges with Create's arrows](docs/screenshots/5-factory-gauges.png)
 
 A 2D view of the Factory Gauge walls connected to the network, drawn like the real gauges:
 
@@ -80,6 +88,8 @@ A 2D view of the Factory Gauge walls connected to the network, drawn like the re
 Gauges that are not loaded keep the values from the last time they were seen.
 
 ### Storage tab
+
+![Storage tab with network fill, containers and groups](docs/screenshots/1-storage-tab.png)
 
 - One row per container on the network (Item Vaults, chests, barrels, any modded inventory behind a Stock
   Link), with its size and how full it is.
