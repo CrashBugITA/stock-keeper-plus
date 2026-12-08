@@ -190,6 +190,7 @@ publishMods {
             server = true
             requires("create")
             optional("jei")
+            optional("create-remote-terminal")
         }
     }
 

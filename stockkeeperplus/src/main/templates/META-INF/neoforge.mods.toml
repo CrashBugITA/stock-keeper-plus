@@ -8,6 +8,7 @@ modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 displayURL = "${mod_homepage_url}"
+logoFile = "stockkeeperplus.png"
 authors = "${mod_authors}"
 credits = "Built on Create by the Creators of Create. Search syntax modelled on JEI by mezz."
 description = '''
