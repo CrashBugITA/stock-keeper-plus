@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-13
+
 ### Added
 - Live stock in JEI recipes: the stock keeps updating while a JEI recipe is open from the Stock Keeper, so
   JEI's `+` button turns on as soon as the missing ingredients arrive, without closing and reopening the recipe.
@@ -86,7 +88,8 @@ First public release, for Minecraft 1.21.1, NeoForge 21.1.219+ and Create 6.0.10
 - Optional server part: container contents and gauges or containers outside the client's loaded chunks.
 - English and Italian translations.
 
-[Unreleased]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/CrashBugITA/stock-keeper-plus/compare/v0.3.0...v0.4.0
