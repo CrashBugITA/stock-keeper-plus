@@ -5,6 +5,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Live stock in JEI recipes: the stock keeps updating while a JEI recipe is open from the Stock Keeper, so
+  JEI's `+` button turns on as soon as the missing ingredients arrive, without closing and reopening the recipe.
+
 ## [0.6.0] - 2026-12-08
 
 ### Added

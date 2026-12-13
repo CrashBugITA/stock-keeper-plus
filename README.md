@@ -45,6 +45,9 @@ The mod is optional on both sides: a client with it can join a server without it
   above Favorites, for a few minutes (5 by default), so you can see when they are ready without searching for
   them again. They appear as soon as the craft is sent, faded until the first crafted items reach the stock. By default they show whatever the search. An item leaves the category as soon as you order it
   (to take it, or as an ingredient of the next craft). Requests sent by Factory Gauges are not listed.
+- **Live stock in JEI recipes** – the stock keeps updating while a JEI recipe is open from the Stock Keeper, so
+  the `+` button turns on as soon as the missing ingredients arrive. No need to close and reopen the recipe
+  while something is still being crafted.
 - **Saved order** – the items in the order (cart) are kept when you close the screen, separately for every
   Stock Ticker. They are still there next time you open it.
 - **Saved search** – the search text is kept too, so the list opens filtered the way you left it. Sending

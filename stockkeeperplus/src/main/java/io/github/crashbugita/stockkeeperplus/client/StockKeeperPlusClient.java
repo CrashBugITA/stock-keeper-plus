@@ -27,6 +27,7 @@ public class StockKeeperPlusClient {
 			event -> event.register(ContentsTooltip.class, ContentsTooltip.Renderer::new));
 		NeoForge.EVENT_BUS.addListener(ScreenSwapHandler::onScreenOpening);
 		NeoForge.EVENT_BUS.addListener(TooltipHandler::onItemTooltip);
+		NeoForge.EVENT_BUS.addListener(BackgroundStockRefresh::onClientTick);
 		StockKeeperPlus.LOGGER.info("Stock Keeper Plus loaded (client-side)");
 	}
 }
