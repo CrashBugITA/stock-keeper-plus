@@ -5,6 +5,20 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- JEI-style search now finds the same items as JEI's search bar:
+  - `@mod` also matches the extra mod names other mods register with JEI. For example, `@aero` now finds
+    Create Simulated and Create Offroad items too, as it does in JEI.
+  - Mod names are matched without spaces (`@createaero`), against the mod that shows the item as well as
+    the one that registered it, and with JEI's short names when JEI's `searchShortModNames` is on.
+  - Extra item names registered with JEI are searched (JEI's `searchIngredientAliases`).
+  - Tooltip search matches whole tooltip words the way JEI does, including the words of the name line.
+  - `#tag` matches the tag's path without its namespace, as JEI does (`#ingots` finds `c:ingots/iron`,
+    `#c:ingots` finds nothing). For block items it also matches the block's tags, when JEI's
+    `lookupBlockTagsEnabled` is on.
+  - `%tab` only matches tabs that are shown, and matches their names word by word.
+  - A prefix on its own (`-@`, `#`) is ignored, as in JEI: before, `-@` hid every item.
+
 ## [0.7.0] - 2026-12-13
 
 ### Added
